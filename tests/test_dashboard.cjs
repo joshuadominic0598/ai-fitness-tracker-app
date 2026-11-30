@@ -307,8 +307,28 @@ assert.equal(
 );
 assert.equal(
   (calendarHtml.match(/data-action="activity-day"/g) || []).length,
-  30,
+  42,
 );
+assert.match(calendarHtml, /outside-month[^>]*data-action="activity-day"[^>]*data-date="2026-10-26"/);
+assert.match(calendarHtml, /data-date="2026-12-06"/);
+assert.doesNotMatch(calendarHtml, /activity-spacer/);
+view.dashboardMonth = "2026-12";
+view.state.today = "2026-12-01";
+view.state.entries = [{ kind: "meal", date: "2026-11-30", protein: 100 }];
+view.dashboardMetric = "protein";
+const decemberHtml = view.activityCalendarInner();
+assert.equal((decemberHtml.match(/data-action="activity-day"/g) || []).length, 35);
+assert.match(decemberHtml, /activity-day met outside-month[^>]*data-date="2026-11-30"/);
+for (const day of ["2027-01-01", "2027-01-02", "2027-01-03"])
+  assert.ok(decemberHtml.includes(`data-date="${day}"`), `${day} fills the final week`);
+assert.match(decemberHtml, /activity-month/);
+assert.match(decemberHtml, /0 protein days logged this month/);
+view.dashboardMonth = "2050-12";
+assert.match(view.activityCalendarInner(), /disabled data-date="2051-01-01"/);
+view.dashboardMonth = "2026-11";
+view.state.today = "2026-11-10";
+view.state.entries = current;
+view.dashboardMetric = "creatine";
 assert.match(calendarHtml, /data-week-start="2026-11-09"[^>]*32%/);
 assert.doesNotMatch(calendarHtml, /Met so far/);
 assert.doesNotMatch(calendarHtml, />Upcoming</);

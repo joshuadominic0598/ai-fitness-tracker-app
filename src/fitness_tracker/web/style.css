@@ -2747,6 +2747,20 @@ a {
   opacity: 0.85;
   margin-top: 2px;
 }
+.activity-day.outside-month {
+  border-style: dashed;
+}
+.activity-date {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.activity-month {
+  font-size: 8px;
+  line-height: 1;
+}
 .activity-weekdays > :last-child {
   color: #d4c0ef;
   font-weight: 600;

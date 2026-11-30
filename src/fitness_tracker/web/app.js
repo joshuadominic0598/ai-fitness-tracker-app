@@ -707,9 +707,9 @@ function dashboardScoreTrend() {
   return `<section class="card dashboard-trend section-space"><div class="card-head"><div><div class="eyebrow">THE LONG GAME</div><h2>Your consistency, over time</h2><p>${delta === null ? "Your trend starts with your first logs." : `${delta >= 0 ? "+" : ""}${n(delta)} percentage points since ${dateLabel(known[0].label)}`}</p></div></div>${known.length ? chart(series, { unit: "%", line: true, ceiling: 100, label: "Overall consistency over time", height: 190 }) : empty("Your first point starts here", "Track your day to start your consistency trend.")}<p class="dashboard-note">Based on saved logs and your current goals. Past points are recalculated when goals or records change.</p></section>`;
 }
 function activityDayHtml(d, label) {
-  if (d.outsideMonth)
-    return '<span class="activity-spacer" aria-hidden="true"></span>';
-  return `<button class="activity-day ${d.tone} ${d.day === state.today ? "is-today" : ""}" data-action="activity-day" data-date="${d.day}" aria-label="${dateLabel(d.day, { month: "long", day: "numeric", year: "numeric" })}: ${esc(label)} · ${esc(d.note)}. Open in Track" title="${esc(d.note)}"><span>${d.number}</span><small>${dashboardMetric === "workout" ? (d.logged ? "✓" : "·") : n(d.ratio * 100) + "%"}</small></button>`;
+  const supported = d.day >= "1900-01-01" && d.day <= "2050-12-31";
+  const month = d.outsideMonth ? `<span class="activity-month">${esc(dateLabel(d.day, { month: "short" }))}</span>` : "";
+  return `<button class="activity-day ${d.tone} ${d.outsideMonth ? "outside-month" : ""} ${d.day === state.today ? "is-today" : ""}" ${supported ? 'data-action="activity-day"' : "disabled"} data-date="${d.day}" aria-label="${dateLabel(d.day, { month: "long", day: "numeric", year: "numeric" })}: ${esc(label)} · ${esc(d.note)}. ${supported ? "Open in Track" : "Outside supported date range"}" title="${esc(d.note)}"><span class="activity-date">${d.number}${month}</span><small>${dashboardMetric === "workout" ? (d.logged ? "✓" : "·") : n(d.ratio * 100) + "%"}</small></button>`;
 }
 function weeklyScoreHtml(week) {
   const range = `${dateLabel(week.start, { month: "short", day: "numeric" })} – ${dateLabel(week.end, { month: "short", day: "numeric" })}`;
