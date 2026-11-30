@@ -16,7 +16,7 @@
     "Your sleep": "Log total rest, night sleep and naps against the day you rested from. Uninterrupted night sleep is optional and tracked separately from total night hours.",
     "Sleep": "Choose total-rest and night-sleep targets, plus an optional uninterrupted-stretch target. Naps add to total rest; the uninterrupted target does not affect consistency.",
     "Your activity calendar": "Switch between tracking categories, browse months and open a day in Track. Gym days, cardio, food, supplements and sleep keep their own progress rules.",
-    "The habit of showing up": "Review gym and home training days over the last 12 weeks. Hover or focus a day for details, or select it to open the journal. Home-only days have their own color.",
+    "The habit of showing up": "Purple squares mark gym days; blue marks home-only workouts. Each day shows its logged protein (P) and creatine (C) in grams, with missing values and unlogged days left blank. Scroll horizontally on smaller screens to browse the last 12 weeks. Hover or focus for details, or select a day to open Track.",
     "Your weekly goals": "Review saved quantities against the full Monday–Sunday targets. Missing and future days add zero logged intake; change the review date to inspect another week.",
     "Your weekly cardio": "See actual moderate and high-intensity minutes alongside combined goal credit. One high-intensity minute counts as two moderate minutes, and either intensity can meet your weekly target.",
     "Your intake, in perspective": "Compare daily, weekly and monthly protein, creatine and calorie totals. Completed-day averages exclude today, while quantity totals include saved entries through today.",

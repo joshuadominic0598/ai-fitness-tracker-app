@@ -131,7 +131,7 @@ class NativeDialog {
     hideHabitDetails() {},
     resizeChatComposer() {},
     location: { hash: "#overview" },
-    document: { body: { classList: { toggle() {} } } },
+    document: { querySelectorAll: () => [], body: { classList: { toggle() {} } } },
     pages: { overview: "Overview" },
     page: "overview",
     $: (id) => elements[id],

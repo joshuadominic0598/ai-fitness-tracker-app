@@ -361,6 +361,24 @@ assert.equal(
   100,
   "weekly supplement quantities are not lost to daily caps",
 );
+const supplementBands = d.calendar(
+  Array.from({ length: 5 }, (_, i) => ({ kind: "supplement", name: "Vitamin D", date: `2026-11-${23 + i}`, amount: 1, unit: "tablet" })),
+  { ...profile, supplement_goals: { "Vitamin D": { amount: 6, period: 1, unit: "week", measure: "tablet" } } },
+  "2026-11", "supplements", "2026-12-01",
+);
+const supplementWeek = weekFor(supplementBands, "2026-11-23");
+assert.ok(Math.abs(supplementWeek.percent - 100 * 5 / 6) < 1e-8);
+assert.equal(supplementWeek.tone, "near", "83.3% uses the 80–89% green tier");
+assert.equal(supplementWeek.days[0].tone, "near", "supplement days retain the week's completion color");
+assert.equal(supplementWeek.days[4].tone, "near");
+assert.equal(supplementWeek.days[6].tone, "near", "the weekly total carries through the final day");
+assert.equal(weekFor(supplementBands, "2026-11-30").tone, "unlogged");
+view.dashboardMetric = "supplements";
+const supplementHtml = view.activityCalendarInner();
+assert.match(supplementHtml, /80–89%/);
+assert.match(supplementHtml, /Colors reflect the week's completion/);
+assert.doesNotMatch(supplementHtml, /Weekly goal reached/);
+view.dashboardMetric = "creatine";
 
 const panelProfile = {
   supplements: ["Creatine", "Vitamin D", "Vitamin C", "Frequency", "No target"],

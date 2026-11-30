@@ -286,15 +286,19 @@ function workoutRow(e) {
   return `<div class="list-row"><span class="row-icon">${icon("workouts")}</span><div class="row-main"><h3>${esc(sessionTitle(e.date))}</h3><p>${e.kind === "home_workout" ? "Home workout · " : e.kind === "workout" ? "Gym strength · " : ""}${e.exercises.length} exercise${e.exercises.length === 1 ? "" : "s"}${e.kind === "plan" ? " · " + e.exercises.map((x) => esc(byId[x.exercise_id]?.name || x.exercise_id)).join(", ") : ` · ${sets} set${sets === 1 ? "" : "s"}`}${e.duration ? " · " + n(e.duration) + " min" : ""}</p></div>${e.kind === "plan" ? button("Start", "start-plan", "soft", `data-id="${e.id}"`) : ""}<button class="link" data-action="edit-entry" data-id="${e.id}">View / edit ${icon("arrow")}</button></div>`;
 }
 function heatmap() {
-  return `<div class="heatmap">${Object.entries(state.insights.daily)
-    .map(
-      ([d, v]) =>
-        `<button type="button" class="heat-cell ${v.workouts ? "done" : v.home_workouts ? "home" : "rest"} ${v.workouts > 1 ? "multi" : ""} ${d === state.today ? "today" : ""}" data-action="activity-day" data-date="${d}" aria-label="${d}: ${v.workouts ? v.workouts + " workout" + (v.workouts === 1 ? "" : "s") : v.home_workouts ? "Home workout, no gym day" : "Rest day, no workout logged"}. View day details or open in Track"></button>`,
-    )
-    .join(
-      "",
-    )}</div><div class="heat-labels"><span>12 weeks ago</span><span>Each square is a day</span><span>Today</span></div><div class="habit-legend"><span><i class="gym-day" aria-hidden="true"></i>Workout day</span><span><i class="home-day" aria-hidden="true"></i>Home workout · no gym day</span><span><i class="rest-day" aria-hidden="true"></i>Rest day · no workout logged</span></div>`;
+  return `<div class="heatmap-scroll" role="region" aria-label="Daily gym and intake history"><div class="heatmap">${Object.entries(state.insights.daily)
+    .map(([day, values]) => {
+      const gym = values.workouts > 0;
+      const status = gym ? "Gym day" : values.home_workouts ? "Home workout, no gym day" : "Rest day, no workout logged";
+      const protein = values.meals > 0 ? `${n(values.protein)} g` : null;
+      const creatine = values.creatine > 0 ? `${n(values.creatine)} g` : null;
+      const content = gym || values.home_workouts || protein !== null || creatine !== null
+        ? `<span class="heat-date">${esc(dateLabel(day, { month: "short", day: "numeric" }))}</span>${protein !== null ? `<span>P ${protein}</span>` : ""}${creatine !== null ? `<span>C ${creatine}</span>` : ""}`
+        : "";
+      return `<button type="button" class="heat-cell ${gym ? "done" : values.home_workouts ? "home" : "rest"} ${day === state.today ? "today" : ""}" data-action="activity-day" data-date="${day}" aria-label="${day}: ${status}. Protein ${protein === null ? "not logged" : protein}; creatine ${creatine === null ? "not logged" : creatine}. View day details or open in Track">${content}</button>`;
+    }).join("")}</div></div><div class="heat-labels"><span>12 weeks ago</span><span>Each square is a day</span><span>Today</span></div><div class="habit-legend"><span><i class="gym-day" aria-hidden="true"></i>Gym day</span><span><i class="home-day" aria-hidden="true"></i>Home workout · no gym day</span><span><i class="rest-day" aria-hidden="true"></i>Rest day · no workout logged</span></div><p class="heat-intake-key">P = protein · C = creatine · amounts in grams</p>`;
 }
+
 function habitDayDetails(day) {
   const entries = state.entries.filter(entry => entry.date === day);
   const workouts = entries.filter(entry => entry.kind === "workout");
@@ -322,7 +326,7 @@ function habitDayDetails(day) {
   const sleepText = sleep.logs.length
     ? `${n(sleep.total)} h total · ${n(sleep.night)} h night${sleep.total > sleep.night ? ` · ${n(sleep.total - sleep.night)} h naps` : ""}${sleep.known ? `<span>${n(sleep.continuous)} h uninterrupted</span>` : ""}`
     : "Not logged";
-  return `<div class="habit-day-heading"><h3>${esc(dateLabel(day, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}</h3><span class="habit-day-badge ${workouts.length ? "gym-day" : "rest-day"}">${workouts.length ? "Workout day" : home.length ? "Home workout day" : "Rest day"}</span></div><dl>${row("Workout", workout)}${home.length ? row("Home workouts", `${home.length} session(s) · ${home.reduce((sum, e) => sum + e.exercises.reduce((total, ex) => total + ex.sets.length, 0), 0)} sets · not a gym day`) : ""}${workouts.length || home.length ? row("Focus areas", areas.length ? esc(areas.join(" · ")) : "Not specified") : ""}${row("Protein", protein)}${row("Creatine", creatineText)}${row("Supplements", supplementsText)}${row("Sleep", sleepText)}</dl><p>Click the day to open Track.</p>`;
+  return `<div class="habit-day-heading"><h3>${esc(dateLabel(day, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}</h3><span class="habit-day-badge ${workouts.length ? "gym-day" : "rest-day"}">${workouts.length ? "Gym day" : home.length ? "Home workout day" : "Rest day"}</span></div><dl>${row("Workout", workout)}${home.length ? row("Home workouts", `${home.length} session(s) · ${home.reduce((sum, e) => sum + e.exercises.reduce((total, ex) => total + ex.sets.length, 0), 0)} sets · not a gym day`) : ""}${workouts.length || home.length ? row("Focus areas", areas.length ? esc(areas.join(" · ")) : "Not specified") : ""}${row("Protein", protein)}${row("Creatine", creatineText)}${row("Supplements", supplementsText)}${row("Sleep", sleepText)}</dl><p>Click the day to open Track.</p>`;
 }
 let habitTooltipCell = null, habitTooltipTimer;
 function hideHabitDetails() {
@@ -749,7 +753,7 @@ function activityCalendarInner() {
     )
     .join(
       "",
-    )}</select></div><div class="activity-month-controls">${button("←", "activity-prev", "secondary", 'aria-label="Previous activity month"')}<input id="activity-month" aria-label="Activity month" type="month" min="1900-01" max="2050-12" required value="${month}">${button("→", "activity-next", "secondary", 'aria-label="Next activity month"')}</div><div class="activity-weekdays">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Weekly score"].map((d) => `<span>${d}</span>`).join("")}</div><div class="activity-days">${data.weeks.map((w) => w.days.map((d) => activityDayHtml(d, label)).join("") + weeklyScoreHtml(w)).join("")}</div><div class="activity-legend">${["supplements", "cardio"].includes(dashboardMetric) ? '<span><i class="building"></i>Weekly progress</span><span><i class="met"></i>Weekly goal reached</span>' : '<span><i class="unlogged"></i>No log / rest</span><span><i class="critical"></i>Below 50%</span><span><i class="low"></i>50–59%</span><span><i class="mid"></i>60–69%</span><span><i class="partial"></i>70–79%</span><span><i class="near"></i>80–89%</span><span><i class="met"></i>90%+</span>'}</div><p class="dashboard-note">${data.loggedDays} ${label.toLowerCase()} ${dashboardMetric === "workout" ? "" : "days "}logged this month. Select a day to open Track.${dashboardMetric === "cardio" ? " Days show cumulative weekly cardio credit. High-intensity minutes count twice; weeks turn green at 100%." : dashboardMetric === "supplements" ? " Days show cumulative weekly target completion. Weeks turn green at 90%." : dashboardMetric !== "workout" ? " Weekly score uses all seven days; missing and future days count as zero." : " Weekly score compares gym days with your weekly target."} Weeks run Monday–Sunday, including days in adjacent months.</p>`;
+    )}</select></div><div class="activity-month-controls">${button("←", "activity-prev", "secondary", 'aria-label="Previous activity month"')}<input id="activity-month" aria-label="Activity month" type="month" min="1900-01" max="2050-12" required value="${month}">${button("→", "activity-next", "secondary", 'aria-label="Next activity month"')}</div><div class="activity-weekdays">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Weekly score"].map((d) => `<span>${d}</span>`).join("")}</div><div class="activity-days">${data.weeks.map((w) => w.days.map((d) => activityDayHtml(d, label)).join("") + weeklyScoreHtml(w)).join("")}</div><div class="activity-legend">${dashboardMetric === "cardio" ? '<span><i class="building"></i>Weekly progress</span><span><i class="met"></i>Weekly goal reached</span>' : '<span><i class="unlogged"></i>No log / rest</span><span><i class="critical"></i>Below 50%</span><span><i class="low"></i>50–59%</span><span><i class="mid"></i>60–69%</span><span><i class="partial"></i>70–79%</span><span><i class="near"></i>80–89%</span><span><i class="met"></i>90%+</span>'}</div><p class="dashboard-note">${data.loggedDays} ${label.toLowerCase()} ${dashboardMetric === "workout" ? "" : "days "}logged this month. Select a day to open Track.${dashboardMetric === "cardio" ? " Days show cumulative weekly cardio credit. High-intensity minutes count twice; weeks turn green at 100%." : dashboardMetric === "supplements" ? " Days show cumulative weekly target completion. Colors reflect the week's completion." : dashboardMetric !== "workout" ? " Weekly score uses all seven days; missing and future days count as zero." : " Weekly score compares gym days with your weekly target."} Weeks run Monday–Sunday, including days in adjacent months.</p>`;
 }
 function updateActivityCalendar() {
   $("#dashboard-activity").innerHTML = activityCalendarInner();
@@ -845,7 +849,7 @@ function overview() {
         },
       )
     : "";
-  return `<div class="dashboard-grid"><section class="card dashboard-calendar" id="dashboard-activity">${activityCalendarInner()}</section><aside class="card dashboard-habit" aria-label="Training habits"><div class="card-head"><div><h2>The habit of showing up</h2><p>Gym and home strength training over the last 12 weeks</p></div></div>${heatmap()}</aside></div><div class="overview-metrics">${consistencyScores(true)}</div>${weeklyGoalsPanel()}${cardioPanel()}${nutritionMetrics("overview-intake")}${body}${dashboardScoreTrend()}`;
+  return `<div class="dashboard-grid"><section class="card dashboard-calendar" id="dashboard-activity">${activityCalendarInner()}</section><aside class="card dashboard-habit" aria-label="Training habits"><div class="card-head"><div><h2>The habit of showing up</h2><p>Gym days, protein and creatine over the last 12 weeks</p></div></div>${heatmap()}</aside></div><div class="overview-metrics">${consistencyScores(true)}</div>${weeklyGoalsPanel()}${cardioPanel()}${nutritionMetrics("overview-intake")}${body}${dashboardScoreTrend()}`;
 }
 function track() {
   const history = state.entries
@@ -1969,6 +1973,7 @@ function render() {
     goals,
   }[page]();
   BodyMap.bind($("#content"));
+  document.querySelectorAll(".heatmap-scroll").forEach(history => { history.scrollLeft = history.scrollWidth; });
   if (page === "coach") {
     fitChatViewport();
     resizeChatComposer();

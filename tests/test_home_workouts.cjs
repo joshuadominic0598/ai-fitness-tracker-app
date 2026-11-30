@@ -28,7 +28,7 @@ assert.equal(H.latestExercise([home], "curl", day).item.sets[0].weight, 5);
 assert.equal(H.usualExercises([gym, home], day).find(e => e.id === "pushups").count, 2);
 const source = fs.readFileSync(require.resolve("../src/fitness_tracker/web/app.js"), "utf8");
 const ctx = { state: { today: day, insights: { daily: { [day]: { workouts: 0, home_workouts: 1 } } } },
-  icon: () => "", button: (label, action) => `<button data-action="${action}">${label}</button>`,
+  n: String, esc: String, dateLabel: String, icon: () => "", button: (label, action) => `<button data-action="${action}">${label}</button>`,
   dayWorkout: e => `<p>${e.id}</p>`, verificationFooter: kind => `<p>verify:${kind}</p>` };
 vm.createContext(ctx);
 vm.runInContext(source.slice(source.indexOf("function homeWorkoutJournal("), source.indexOf("function dailyJournal(")), ctx);

@@ -15,7 +15,7 @@ const entries = [
   { kind: "plan", date: rest, exercises: [{ exercise_id: "curl" }] },
 ];
 const ctx = {
-  state: { today: rest, entries, insights: { daily: { [day]: { workouts: 1 }, [rest]: { workouts: 0 } } } },
+  state: { today: rest, entries, insights: { daily: { [day]: { workouts: 2, home_workouts: 1, meals: 2, protein: 55, creatine: 5 }, [rest]: { workouts: 0, meals: 1, protein: 80, creatine: 0 } } } },
   byId: { curl: { name: "Curl", primaryMuscles: ["biceps"], bodyParts: ["Biceps"] } },
   BodyMap: require("../src/fitness_tracker/web/body-map.js"),
   GoalTracking: require("../src/fitness_tracker/web/goals.js"),
@@ -26,7 +26,7 @@ vm.runInContext(source.slice(source.indexOf("const esc ="), source.indexOf("cons
 vm.runInContext(source.slice(source.indexOf("function heatmap("), source.indexOf("function dayEntries(")), ctx);
 vm.runInContext(source.slice(source.indexOf("function sleepSummary("), source.indexOf("function sleepJournal(")), ctx);
 let html = ctx.habitDayDetails(day);
-assert.match(html, /Workout day/);
+assert.match(html, /Gym day/);
 assert.match(html, /1 exercise · 2 sets/);
 assert.match(html, /Focus areas<\/dt><dd>Biceps/);
 assert.match(html, /55 g · 2 meals/);
@@ -48,5 +48,17 @@ html = ctx.heatmap();
 assert.match(html, /class="heat-cell rest/);
 assert.match(html, /data-action="activity-day" data-date="2026-11-17"/);
 assert.doesNotMatch(html, /title=/, "rich day details should replace the duplicate native tooltip");
+assert.match(html, /class="heat-cell done/);
+assert.doesNotMatch(html, /class="heat-cell done[^"]*multi/);
+assert.match(html, /<span>P 55 g<\/span><span>C 5 g<\/span>/);
+assert.match(html, /<span>P 80 g<\/span><\/button>/);
+assert.match(html, /P = protein · C = creatine/);
+assert.match(html, /Gym day/);
+ctx.state.insights.daily["2026-11-16"] = { workouts: 0, meals: 0, protein: 0, creatine: 0 };
+ctx.state.insights.daily["2026-11-15"] = { workouts: 0, meals: 1, protein: 0, creatine: 0 };
+html = ctx.heatmap();
+assert.doesNotMatch(html, /P —|C —/);
+assert.match(html, /data-date="2026-11-16"[^>]*><\/button>/);
+assert.match(html, /<span>P 0 g<\/span><\/button>/);
 assert.equal(entries[0].exercises[0].sets[0].weight, 10);
 console.log("Habit details passed: daily totals, focus areas, rest days, plans excluded, legacy creatine, sleep, missing logs and escaped names.");

@@ -823,9 +823,6 @@ footer span {
 .heat-cell.done {
   background: #7d9b62;
 }
-.heat-cell.multi {
-  background: #385c35;
-}
 .heat-cell.today {
   outline: 1px solid #426e40;
 }
@@ -2082,9 +2079,6 @@ input[type="checkbox"] {
 .heat-cell.done {
   background: #8c69ce;
   box-shadow: 0 0 6px #a078d91a;
-}
-.heat-cell.multi {
-  background: #88a1ff;
 }
 .heat-cell.today {
   outline-color: #c5aaff;
@@ -5601,3 +5595,22 @@ dialog.monday-datepicker::backdrop {
   .chat-preview-actions { align-items: flex-start; }
   .chat-preview-actions .actions { width: 100%; }
 }
+
+/* Keep daily intake readable inside the twelve-week gym history. */
+.heatmap-scroll { overflow-x: auto; padding: 3px; scrollbar-width: thin; }
+.heatmap-scroll .heatmap { min-width: 600px; }
+.heatmap-scroll .heat-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  gap: 2px;
+  color: #e6edf4;
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.heatmap-scroll .heat-cell.done { background: #8c69ce; color: #fff; }
+.heat-date { font-size: 8px; opacity: .85; }
+.heat-intake-key { margin: 8px 0 0; color: #aa9bbb; font-size: 10px; }

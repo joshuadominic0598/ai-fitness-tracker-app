@@ -43,9 +43,9 @@ let cal = D.calendar(
 assert.ok(Math.abs(week.percent - 1000 / 14) < 1e-8);
 assert.ok(
   week.days.every(
-    (d) => d.tone === (d.day > "2026-11-14" ? "future" : "building"),
+    (d) => d.tone === (d.day > "2026-11-14" ? "future" : "partial"),
   ),
-  "elapsed days stay blue; future days stay dark",
+  "elapsed days use the week's 70–79% green band; future days stay dark",
 );
 for (const [index, total] of [
   [8, 2],
@@ -73,7 +73,7 @@ assert.equal(
   "reset cumulative totals each Monday",
 );
 assert.equal(cal.days[15].ratio, 0);
-assert.equal(cal.days[15].tone, "building", "today can show weekly progress");
+assert.equal(cal.days[15].tone, "unlogged", "a week without logs stays neutral");
 assert.equal(
   cal.days[16].tone,
   "future",

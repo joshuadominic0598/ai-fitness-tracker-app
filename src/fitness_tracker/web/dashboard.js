@@ -213,7 +213,6 @@
           tone: !hasTarget || !weekLogged ? "unlogged" : progress.percent >= 100 ? "met" : "building" };
       }
       const logged = elapsed.some((d) => d.logged),
-        future = !elapsed.length,
         inProgress = start <= today && end >= today;
       const gymTarget = days.reduce(
         (sum, d) => sum + dailyTarget(gymGoal, d.day),
@@ -235,14 +234,7 @@
             cutoff,
           );
           d.ratio = cumulative ?? 0;
-          d.tone =
-            d.day > today
-              ? "future"
-              : !hasTarget
-                ? "unlogged"
-                : completed >= 0.9
-                  ? "met"
-                  : "building";
+          d.tone = tone(completed || 0, hasTarget && logged, d.day > today);
           d.note =
             cumulative == null
               ? "No weekly supplement targets selected"
@@ -272,13 +264,7 @@
         percent,
         note,
         inProgress,
-        tone: supplements
-          ? !hasTarget || future
-            ? "unlogged"
-            : completed >= 0.9
-              ? "met"
-              : "building"
-          : tone(ratio || 0, logged && hasTarget, false),
+        tone: tone(ratio || 0, logged && hasTarget, false),
       };
     });
   }
