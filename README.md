@@ -8,6 +8,18 @@ A fitness journal for the whole day: your workouts, protein, creatine, supplemen
 
 ![Blaze Athletics daily workout, protein and supplement journal](docs/images/daily-journal.png)
 
+## Open it from your Dock
+
+On macOS, install a native journal window with **Log using AI → your own agent**:
+
+```sh
+python3 scripts/install_macos_app.py --pin --open
+```
+
+Use Python 3.10+ and Apple's Command Line Tools. This desktop mode opens without a browser tab or Ollama. Choose Codex, Claude or another agent, reopen your preferred chat, and hand off a dated logging or analysis request. Codex can work with the local journal directly; Claude Desktop can connect through the included local MCP journal tools. You control when a request is sent and when an estimate is saved. The browser version and its optional Qwen coach remain available.
+
+See [desktop installation, agent setup and journal tools](docs/DESKTOP_APP.md).
+
 ## One place for your whole routine
 
 Log each exercise, weight and set—or record time for holds like planks. Keep bodyweight and added weight separate, reuse a previous session, and adjust it to what you actually did. Add your protein, creatine, supplements and sleep alongside the workout. Pick any date to catch up or make a correction.

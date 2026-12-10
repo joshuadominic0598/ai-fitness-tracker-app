@@ -1,0 +1,7 @@
+.desktop-agent-card { max-width: 960px; }
+.desktop-agent-card textarea { min-height: 160px; }
+.desktop-agent-settings { align-self: start; }
+.desktop-config-code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: #100d1c; border-radius: 12px; font-size: 12px; }
+.desktop-agent-settings summary { cursor: pointer; font-weight: 600; }
+body.coach-page .content { height: auto; overflow: visible; }
+body.coach-page main { overflow: auto; }

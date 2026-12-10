@@ -1,5 +1,7 @@
 # Running and contributing
 
+For the macOS Dock app and external Codex/Claude journal tools, see [Desktop app](DESKTOP_APP.md). That mode uses the standard library and native WebKit, disables built-in inference, and keeps per-user agent links in the ignored journal folder.
+
 The app serves a browser interface on `http://127.0.0.1:8877`. It runs on Python 3.10+; the optional agent uses a local Ollama installation and an installed Qwen model. No hosted model provider or API key is supported.
 
 ## Start from a fresh clone

@@ -638,6 +638,8 @@ class Store:
                 "completed_chat_requests",
             ):
                 con.execute(f"DELETE FROM {table}")
+            # Optional external-agent retries contain journal data too.
+            con.execute("DROP TABLE IF EXISTS agent_save_requests")
             con.execute("DELETE FROM settings WHERE key != 'demo_initialized'")
 
     def coach_consent(self):
